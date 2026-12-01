@@ -37,6 +37,7 @@ import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
 import android.view.WindowManager
+import com.android.settings.R
 import com.android.settings.utils.PortraitSegmenter
 
 import java.io.File
@@ -198,7 +199,14 @@ class WallpaperSubjectExtractorService : Service() {
         segmenter.init()
 
         if (!segmenter.isReady()) {
-            Log.e(TAG, "Segmenter not ready after init() — models likely missing from assets/")
+            Log.e(TAG, "Shared subject extraction model unavailable")
+            if (force) handler.post {
+                android.widget.Toast.makeText(
+                    this,
+                    R.string.depth_wallpaper_models_required,
+                    android.widget.Toast.LENGTH_LONG,
+                ).show()
+            }
             if (!cropped.isRecycled) cropped.recycle()
             return
         }
